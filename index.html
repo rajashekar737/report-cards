@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fc" />
+  <meta name="description" content="CampusHub AI parent report card preview" />
+  <title>CampusHub AI · Parent Report Card</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="CampusHub AI home"><span class="brand-mark">C</span><span><strong>CampusHub AI</strong><small>Parent Portal</small></span></a>
+      <div class="top-actions"><span class="student-chip">2026–27 Academic Year</span><a class="download-btn" href="/parent-report-card.pdf" download><span>↓</span> Download PDF</a></div>
+    </header>
+
+    <section class="student-heading">
+      <div><p class="eyebrow">STUDENT REPORT CARD</p><h1>Hashwitha Sagarla</h1><p class="muted">Class 7-B <span class="dot">•</span> Admission No. 2025-07-7023</p></div>
+      <span class="status-pill"><i></i> In Progress</span>
+    </section>
+
+    <nav class="tabs" aria-label="Report sections">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="subjects">Subjects</button>
+      <button class="tab" data-tab="assessments">Assessments</button>
+    </nav>
+
+    <section id="overview" class="panel active-panel">
+      <div class="section-heading"><div><h2>Academic overview</h2><p class="muted">A quick view of the student's current assessment progress.</p></div><span class="mini-label">PARTIAL REPORT</span></div>
+      <div class="metric-grid">
+        <article class="metric"><span class="metric-icon blue">◷</span><div><strong>40%</strong><small>Assessment weightage completed</small></div></article>
+        <article class="metric"><span class="metric-icon green">✓</span><div><strong>1 of 4</strong><small>Assessments completed</small></div></article>
+        <article class="metric"><span class="metric-icon violet">▦</span><div><strong>6</strong><small>Subjects in this report</small></div></article>
+      </div>
+      <article class="card progress-card"><div class="progress-head"><div><h3>Assessment progress</h3><p class="muted">40% of the academic assessment weightage is available.</p></div><strong>40%</strong></div><div class="progress-track"><span style="width:40%"></span></div><div class="progress-foot"><span>Completed: 1 assessment</span><span>Remaining: 3 assessments</span></div></article>
+      <div class="section-heading compact"><div><h2>Current subject performance</h2><p class="muted">Annual assessment marks currently available.</p></div><button class="text-btn" data-goto="subjects">View all subjects →</button></div>
+      <div id="overview-subjects" class="subject-list"></div>
+      <p class="notice"><span>ⓘ</span><span><strong>Why is this report in progress?</strong><br/>Only one of the four planned assessments has been completed. Final percentage, grade and promotion decision will be available after all required assessments are completed and results are finalized.</span></p>
+    </section>
+
+    <section id="subjects" class="panel">
+      <div class="section-heading"><div><h2>Subject-wise performance</h2><p class="muted">Marks recorded in the Annual assessment.</p></div><span class="mini-label">6 SUBJECTS</span></div>
+      <div id="all-subjects" class="subject-grid"></div>
+    </section>
+
+    <section id="assessments" class="panel">
+      <div class="section-heading"><div><h2>Assessment breakdown</h2><p class="muted">Assessment schedule and contribution to the final result.</p></div></div>
+      <div class="card assessment-table"><div class="assessment-row header"><span>Assessment</span><span>Weightage</span><span>Status</span></div>
+        <div class="assessment-row"><span><strong>Annual</strong><small>Marks currently available</small></span><strong>40%</strong><span class="completed">Available</span></div>
+        <div class="assessment-row"><span><strong>FA-1</strong><small>Formative assessment</small></span><strong>10%</strong><span class="pending">Pending</span></div>
+        <div class="assessment-row"><span><strong>FA-2</strong><small>Formative assessment</small></span><strong>10%</strong><span class="pending">Pending</span></div>
+        <div class="assessment-row"><span><strong>Mid-Term</strong><small>Term assessment</small></span><strong>40%</strong><span class="pending">Pending</span></div>
+      </div>
+      <p class="notice"><span>ⓘ</span><span>Final overall results are not displayed until all required assessments are completed and the school publishes the finalized report.</span></p>
+    </section>
+    <footer><span>CampusHub AI · Parent Report Card Preview</span><span>Sample data · Not connected to live school records</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
