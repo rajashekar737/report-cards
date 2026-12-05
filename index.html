@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/desktop-final-report.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to report</a>
@@ -21,7 +22,7 @@
       </a>
       <div class="top-actions">
         <span class="student-chip">2026–27 Academic Year</span>
-        <button class="download-btn" id="download-report" type="button">↓ Download PDF</button>
+        <span class="download-note" id="download-note">PDF downloads unavailable</span>
         <button class="print-btn" id="print-report" type="button">Print</button>
       </div>
     </header>
@@ -39,16 +40,16 @@
       <div class="section-heading">
         <div><h2 id="report-picker-title">Select a report card</h2><p class="muted">Open an individual assessment or view the consolidated Final Year Report.</p></div>
       </div>
-      <div class="report-card-grid">
-        <button class="report-card" type="button" data-report="fa1"><span class="report-card-kicker">ASSESSMENT 01</span><strong>FA-1 Report</strong><span>Formative assessment · 10%</span><b>View report →</b></button>
-        <button class="report-card" type="button" data-report="fa2"><span class="report-card-kicker">ASSESSMENT 02</span><strong>FA-2 Report</strong><span>Formative assessment · 10%</span><b>View report →</b></button>
-        <button class="report-card" type="button" data-report="midterm"><span class="report-card-kicker">ASSESSMENT 03</span><strong>Mid-Term Report</strong><span>Term assessment · 40%</span><b>View report →</b></button>
-        <button class="report-card" type="button" data-report="annual"><span class="report-card-kicker">ASSESSMENT 04</span><strong>Annual Report</strong><span>Annual assessment · 40%</span><b>View report →</b></button>
-        <button class="report-card final-card selected" type="button" data-report="final"><span class="report-card-kicker">CONSOLIDATED RESULT</span><strong>Final Year Report</strong><span>All four assessments · Final result</span><b>View consolidated report →</b></button>
+      <div class="report-card-grid" role="tablist" aria-label="Report cards">
+        <button class="report-card" type="button" role="tab" aria-controls="report-view" data-report="fa1"><span class="report-card-kicker">ASSESSMENT 01</span><strong>FA-1 Report</strong><span>Formative assessment · 10%</span><b>View report →</b></button>
+        <button class="report-card" type="button" role="tab" aria-controls="report-view" data-report="fa2"><span class="report-card-kicker">ASSESSMENT 02</span><strong>FA-2 Report</strong><span>Formative assessment · 10%</span><b>View report →</b></button>
+        <button class="report-card" type="button" role="tab" aria-controls="report-view" data-report="midterm"><span class="report-card-kicker">ASSESSMENT 03</span><strong>Mid-Term Report</strong><span>Term assessment · 40%</span><b>View report →</b></button>
+        <button class="report-card" type="button" role="tab" aria-controls="report-view" data-report="annual"><span class="report-card-kicker">ASSESSMENT 04</span><strong>Annual Report</strong><span>Annual assessment · 40%</span><b>View report →</b></button>
+        <button class="report-card final-card selected" type="button" role="tab" aria-controls="report-view" data-report="final"><span class="report-card-kicker">CONSOLIDATED RESULT</span><strong>Final Year Report</strong><span>All four assessments · Final result</span><b>View consolidated report →</b></button>
       </div>
     </section>
 
-    <section class="report-view" id="report-view" aria-live="polite">
+    <section class="report-view" id="report-view" role="tabpanel" tabindex="-1" aria-live="polite" aria-labelledby="report-title">
       <div class="report-view-heading">
         <div><p class="eyebrow" id="report-eyebrow">CONSOLIDATED RESULT</p><h2 id="report-title">Final Year Report</h2><p class="muted" id="report-subtitle">Academic performance across FA-1, FA-2, Mid-Term and Annual assessments.</p></div>
         <span class="mini-label" id="report-weightage">FINAL REPORT</span>
@@ -58,12 +59,15 @@
         <div class="table-heading"><div><h3>Subject-wise performance</h3><p class="muted" id="table-caption">Marks, weighted points and grades as recorded in the consolidated report.</p></div></div>
         <div class="table-scroll"><table id="marks-table"><thead></thead><tbody></tbody></table></div>
       </article>
+      <div class="mobile-final-list" id="mobile-final-list" hidden></div>
+      <p class="data-notice" id="data-notice" hidden></p>
       <div class="final-result-strip" id="final-result-strip">
         <div><span>Overall result</span><strong>PASS</strong></div>
         <div><span>Promotion</span><strong>Promoted to Class 8</strong></div>
         <div><span>Class teacher</span><strong>Siri</strong></div>
       </div>
       <p class="source-note">Source: supplied Annual Consolidated Report Card, Academic Year 2026–2027. MED is retained as shown in the source; no mark has been inferred for that entry.</p>
+      <p class="source-note">Portal assessment grade scale: A+ (90–100%), A (80–89.9%), B+ (70–79.9%), B (60–69.9%), C (50–59.9%), D (below 50%). Individual assessment grades are calculated from the recorded marks; Mid-Term remains incomplete while Hindi is MED.</p>
     </section>
 
     <footer><span>CampusHub AI · Parent Report Card Preview</span><span>Sample student data · Not connected to live school records</span></footer>

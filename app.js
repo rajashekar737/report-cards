@@ -8,19 +8,78 @@ const subjects = [
 ];
 
 const reports = {
-  fa1: { title: 'FA-1 Report', eyebrow: 'FORMATIVE ASSESSMENT 01', subtitle: 'Subject-wise FA-1 marks, points and grades.', weightage: '10% WEIGHTAGE', key: 'fa1', total: '96/120', totalLabel: 'Marks obtained', grade: 'Source does not state an overall FA-1 grade', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
-  fa2: { title: 'FA-2 Report', eyebrow: 'FORMATIVE ASSESSMENT 02', subtitle: 'Subject-wise FA-2 marks, points and grades.', weightage: '10% WEIGHTAGE', key: 'fa2', total: '99/120', totalLabel: 'Marks obtained', grade: 'Source does not state an overall FA-2 grade', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
-  midterm: { title: 'Mid-Term Report', eyebrow: 'TERM ASSESSMENT', subtitle: 'Subject-wise Mid-Term marks, points and grades.', weightage: '40% WEIGHTAGE', key: 'midterm', total: '204/250*', totalLabel: 'Numeric marks shown', grade: 'Hindi recorded as MED', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
-  annual: { title: 'Annual Report', eyebrow: 'ANNUAL ASSESSMENT', subtitle: 'Subject-wise Annual marks, points and grades.', weightage: '40% WEIGHTAGE', key: 'annual', total: '427/600', totalLabel: 'Annual marks total as listed in source', grade: 'Individual subject grades shown', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
-  final: { title: 'Final Year Report', eyebrow: 'CONSOLIDATED RESULT', subtitle: 'Academic performance across FA-1, FA-2, Mid-Term and Annual assessments.', weightage: 'FINAL REPORT', key: 'final', total: '471/600', totalLabel: 'Overall marks', grade: 'B+', headers: ['Subject', 'FA-1', 'FA-1 points', 'Grade', 'FA-2', 'FA-2 points', 'Grade', 'Mid-Term', 'Mid-Term points', 'Grade', 'Annual', 'Annual points', 'Grade', 'Final', 'Remarks'] }
+  fa1: { title: 'FA-1 Report', eyebrow: 'FORMATIVE ASSESSMENT 01', subtitle: 'Subject-wise FA-1 marks, points and grades.', weightage: '10% WEIGHTAGE', key: 'fa1', total: '96/120', totalLabel: 'Marks obtained', grade: 'Source does not state an overall FA-1 grade', status: 'FA-1 report available', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
+  fa2: { title: 'FA-2 Report', eyebrow: 'FORMATIVE ASSESSMENT 02', subtitle: 'Subject-wise FA-2 marks, points and grades.', weightage: '10% WEIGHTAGE', key: 'fa2', total: '99/120', totalLabel: 'Marks obtained', grade: 'Source does not state an overall FA-2 grade', status: 'FA-2 report available', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
+  midterm: { title: 'Mid-Term Report', eyebrow: 'TERM ASSESSMENT', subtitle: 'Subject-wise Mid-Term marks, points and grades.', weightage: '40% WEIGHTAGE', key: 'midterm', total: '204/250*', totalLabel: 'Numeric marks shown', grade: 'Hindi recorded as MED', status: 'Mid-Term report available', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
+  annual: { title: 'Annual Report', eyebrow: 'ANNUAL ASSESSMENT', subtitle: 'Subject-wise Annual marks, points and grades.', weightage: '40% WEIGHTAGE', key: 'annual', total: '427/600', totalLabel: 'Annual marks total as listed in source', grade: 'Individual subject grades shown', status: 'Annual report available', headers: ['Subject', 'Marks', 'Weighted points', 'Grade'] },
+  final: { title: 'Final Year Report', eyebrow: 'CONSOLIDATED RESULT', subtitle: 'Academic performance across FA-1, FA-2, Mid-Term and Annual assessments.', weightage: 'FINAL REPORT', key: 'final', total: '471/600', totalLabel: 'Overall marks', grade: 'B+', status: 'Final result published', headers: ['Subject', 'FA-1', 'FA-1 points', 'Grade', 'FA-2', 'FA-2 points', 'Grade', 'Mid-Term', 'Mid-Term points', 'Grade', 'Annual', 'Annual points', 'Grade', 'Final', 'Remarks'] }
 };
 
-const summary = document.querySelector('#summary-grid');
-const table = document.querySelector('#marks-table');
-const finalStrip = document.querySelector('#final-result-strip');
-let activeReport = 'final';
+const assessmentGradePolicy = [
+  { grade: 'A+', minimum: 90 },
+  { grade: 'A', minimum: 80 },
+  { grade: 'B+', minimum: 70 },
+  { grade: 'B', minimum: 60 },
+  { grade: 'C', minimum: 50 },
+  { grade: 'D', minimum: 0 }
+];
 
-function renderSummary(report, key) {
+function getAssessmentGradeStatus(key) {
+  if (key === 'midterm') {
+    return {
+      grade: 'Incomplete',
+      detail: 'Hindi is recorded as MED; no overall percentage or grade is calculated.'
+    };
+  }
+  const denominator = { fa1: 120, fa2: 120, annual: 600 }[key];
+  const marks = subjects.reduce((sum, subject) => sum + Number.parseInt(subject[key].mark, 10), 0);
+  const percentage = (marks / denominator) * 100;
+  const grade = assessmentGradePolicy.find(band => percentage >= band.minimum).grade;
+  const formattedPercentage = Number.isInteger(percentage) ? `${percentage}%` : `${percentage.toFixed(1)}%`;
+  return {
+    grade,
+    detail: `${formattedPercentage} — calculated using the portal grade scale.`
+  };
+}
+
+function validateReportData() {
+  const errors = [];
+  const expectedTotals = { fa1: 96, fa2: 99, midterm: 204, annual: 427, final: 471 };
+  for (const [key, expected] of Object.entries(expectedTotals)) {
+    const total = key === 'final'
+      ? subjects.reduce((sum, subject) => sum + Number.parseInt(subject.final, 10), 0)
+      : subjects.reduce((sum, subject) => {
+          const mark = subject[key].mark;
+          return sum + (mark === 'MED' ? 0 : Number.parseInt(mark, 10));
+        }, 0);
+    if (total !== expected) errors.push(`${key} total is ${total}, expected ${expected}.`);
+  }
+  if (Math.round((471 / 600) * 100) !== 79) errors.push('Final percentage does not round to 79%.');
+  const hindi = subjects.find(subject => subject.name === 'Hindi');
+  if (!hindi || hindi.midterm.mark !== 'MED' || hindi.final !== '80/100') {
+    errors.push('Hindi source-issued MED/final-mark exception has changed.');
+  }
+  for (const subject of subjects.filter(subject => subject.name !== 'Hindi')) {
+    const points = ['fa1', 'fa2', 'midterm', 'annual']
+      .reduce((sum, key) => sum + Number.parseFloat(subject[key].points), 0);
+    if (points !== Number.parseInt(subject.final, 10)) {
+      errors.push(`${subject.name} final mark does not match displayed weighted points.`);
+    }
+  }
+  return errors;
+}
+
+if (typeof document !== 'undefined') {
+  const summary = document.querySelector('#summary-grid');
+  const table = document.querySelector('#marks-table');
+  const finalStrip = document.querySelector('#final-result-strip');
+  const mobileFinalList = document.querySelector('#mobile-final-list');
+  const dataNotice = document.querySelector('#data-notice');
+  const reportView = document.querySelector('#report-view');
+  const reportCards = [...document.querySelectorAll('[data-report]')];
+  let activeReport = 'final';
+
+  function renderSummary(report, key) {
   if (key === 'final') {
     summary.innerHTML = `
       <article class="summary-tile primary"><span>Overall percentage</span><strong>79%</strong></article>
@@ -28,14 +87,16 @@ function renderSummary(report, key) {
       <article class="summary-tile"><span>Total marks</span><strong>471 / 600</strong></article>`;
     return;
   }
-  const marks = subjects.map(s => s[key].mark).filter(v => v !== 'MED');
-  summary.innerHTML = `
-    <article class="summary-tile primary"><span>Assessment</span><strong>${report.title}</strong></article>
-    <article class="summary-tile"><span>Weightage</span><strong>${report.weightage.replace(' WEIGHTAGE','')}</strong></article>
-    <article class="summary-tile"><span>Recorded entries</span><strong>${marks.length} / 6</strong></article>`;
+    const marks = subjects.map(s => s[key].mark).filter(v => v !== 'MED');
+    const gradeStatus = getAssessmentGradeStatus(key);
+    summary.innerHTML = `
+      <article class="summary-tile primary"><span>${report.totalLabel}</span><strong>${report.total}</strong></article>
+      <article class="summary-tile"><span>Weightage</span><strong>${report.weightage.replace(' WEIGHTAGE','')}</strong></article>
+      <article class="summary-tile"><span>Overall grade / status</span><strong class="summary-detail">${gradeStatus.grade}</strong><small>${gradeStatus.detail}</small></article>
+      <article class="summary-tile"><span>Recorded entries</span><strong>${marks.length} / 6</strong></article>`;
 }
 
-function renderTable(key, report) {
+  function renderTable(key, report) {
   const thead = table.querySelector('thead');
   const tbody = table.querySelector('tbody');
   thead.innerHTML = `<tr>${report.headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr>`;
@@ -56,13 +117,47 @@ function renderTable(key, report) {
   }
 }
 
-function selectReport(key) {
+  function renderMobileFinalList(key) {
+    if (key !== 'final') {
+      mobileFinalList.hidden = true;
+      mobileFinalList.innerHTML = '';
+      return;
+    }
+    mobileFinalList.hidden = false;
+    mobileFinalList.innerHTML = subjects.map(subject => `
+      <article class="mobile-subject-card">
+        <div><h3>${subject.name}</h3><span>Final mark</span></div>
+        <strong>${subject.final}</strong>
+        <dl>
+          <div><dt>FA-1</dt><dd>${subject.fa1.points}</dd></div>
+          <div><dt>FA-2</dt><dd>${subject.fa2.points}</dd></div>
+          <div><dt>Mid-Term</dt><dd>${subject.midterm.points}</dd></div>
+          <div><dt>Annual</dt><dd>${subject.annual.points}</dd></div>
+        </dl>
+      </article>`).join('');
+  }
+
+  function renderDataNotice(key) {
+    const showNotice = key === 'final' || key === 'midterm';
+    dataNotice.hidden = !showNotice;
+    dataNotice.textContent = showNotice
+      ? 'Hindi Mid-Term is recorded as MED in the supplied source. Hindi’s Final mark of 80/100 is source-issued; its visible weighted components therefore do not fully reconcile.'
+      : '';
+  }
+
+  function setReportUrl(key) {
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#report=${key}`);
+  }
+
+  function selectReport(key, { updateUrl = true, focus = false } = {}) {
+    if (!reports[key]) return;
   activeReport = key;
   const report = reports[key];
-  document.querySelectorAll('[data-report]').forEach(card => {
+    reportCards.forEach(card => {
     const selected = card.dataset.report === key;
     card.classList.toggle('selected', selected);
-    card.setAttribute('aria-pressed', String(selected));
+      card.setAttribute('aria-selected', String(selected));
+      card.tabIndex = selected ? 0 : -1;
   });
   document.querySelector('#report-eyebrow').textContent = report.eyebrow;
   document.querySelector('#report-title').textContent = report.title;
@@ -73,13 +168,36 @@ function selectReport(key) {
     : `${report.title} marks, weighted points and grades as listed in the consolidated source report.`;
   renderSummary(report, key);
   renderTable(key, report);
+    renderMobileFinalList(key);
+    renderDataNotice(key);
   finalStrip.hidden = key !== 'final';
-  document.querySelector('#report-status').innerHTML = '<i aria-hidden="true"></i> Final result published';
-  document.querySelector('#download-report').disabled = true;
-  document.querySelector('#download-report').title = 'A matching PDF for this selected report has not been supplied.';
+    reportView.classList.toggle('is-final', key === 'final');
+    document.querySelector('#report-status').innerHTML = `<i aria-hidden="true"></i> ${report.status}`;
+    if (updateUrl) setReportUrl(key);
+    if (focus) reportCards.find(card => card.dataset.report === key)?.focus();
 }
 
-document.querySelectorAll('[data-report]').forEach(card => card.addEventListener('click', () => selectReport(card.dataset.report)));
-document.querySelector('#print-report').addEventListener('click', () => window.print());
-document.querySelector('#download-report').addEventListener('click', () => window.print());
-selectReport(activeReport);
+  reportCards.forEach(card => card.addEventListener('click', () => selectReport(card.dataset.report)));
+  document.querySelector('.report-card-grid').addEventListener('keydown', event => {
+    const keys = Object.keys(reports);
+    const index = keys.indexOf(activeReport);
+    const nextByKey = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -index, End: keys.length - 1 - index };
+    if (!(event.key in nextByKey)) return;
+    event.preventDefault();
+    const nextIndex = (index + nextByKey[event.key] + keys.length) % keys.length;
+    selectReport(keys[nextIndex], { focus: true });
+  });
+  window.addEventListener('hashchange', () => {
+    const requested = new URLSearchParams(window.location.hash.slice(1)).get('report');
+    if (requested && reports[requested]) selectReport(requested, { updateUrl: false });
+  });
+  document.querySelector('#print-report').addEventListener('click', () => window.print());
+  const requestedReport = new URLSearchParams(window.location.hash.slice(1)).get('report');
+  selectReport(reports[requestedReport] ? requestedReport : activeReport, { updateUrl: !requestedReport });
+}
+
+const validationErrors = validateReportData();
+if (validationErrors.length) console.error('Parent report data validation failed:', validationErrors);
+else console.info('Parent report data validation passed.');
+
+if (typeof module !== 'undefined') module.exports = { subjects, reports, assessmentGradePolicy, getAssessmentGradeStatus, validateReportData };
